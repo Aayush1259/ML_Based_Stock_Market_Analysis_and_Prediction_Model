@@ -9,7 +9,7 @@ the owner's go-ahead.
 | --- | --- | --- | --- |
 | P0 | Owner revokes the NewsAPI key in `python/news.py` | It is public | Key removed in the NewsAPI dashboard |
 | Decided | Keep the portfolio card while v2 is built (owner decision, 2026-11-28); switch it to the live URL when v2 ships | Owner preference | Card updated at launch |
-| P0 | Tag the current state `v1-college` | Keep the history honest and findable | Tag exists |
+| Done | Tagged the current state `v1-college`; README explains why v1 is retired | Keep the history honest and findable | Tag exists |
 
 ## Phase 1: clean slate
 
