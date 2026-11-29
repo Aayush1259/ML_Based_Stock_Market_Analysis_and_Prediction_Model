@@ -7,3 +7,13 @@ textColor = "#1c1c1c"
 
 [browser]
 gatherUsageStats = false
+
+[client]
+# Visitors see a short message, never a stack trace
+showErrorDetails = "none"
+toolbarMode = "viewer"
+
+[server]
+enableXsrfProtection = true
+enableCORS = true
+headless = true
