@@ -15,25 +15,25 @@ the owner's go-ahead.
 
 | P | What | Why | Check |
 | --- | --- | --- | --- |
-| P0 | Remove the PHP site, HTML pages, `Table Structure/`, videos, images, batch files, `CMD codes.txt`, per-ticker scripts | Insecure or duplicated | Repo is mostly `src/`, `app/`, `tests/`, `docs/` |
-| P0 | `pyproject.toml`, `uv.lock`, `.gitignore`, `.env.example`, MIT licence | Runnable and clear | `uv sync && make test` on a clean clone |
+| Done | Remove the PHP site, HTML pages, `Table Structure/`, videos, images, batch files, `CMD codes.txt`, per-ticker scripts | Insecure or duplicated | Repo is mostly `src/`, `app/`, `tests/`, `docs/` |
+| Done | `pyproject.toml`, `requirements.txt` (pinned), `.gitignore`, `.env.example`, MIT licence | Runnable and clear | `uv sync && make test` on a clean clone |
 
 ## Phase 2: honest pipeline
 
 | P | What | Why | Check |
 | --- | --- | --- | --- |
-| P0 | Data snapshot and loader (licence checked) | Reproducible numbers | Hash of the snapshot recorded in `data/README.md` |
-| P0 | Features from past data only; walk-forward splits | Correct evaluation | `test_no_lookahead.py` passes |
-| P0 | Baselines and linear model; metrics table | Honest comparison | `make eval` writes `results/summary.csv` |
-| P0 | `leaky.py` reproducing the 2024 setup | The lesson | The leakage test fails on it, as expected |
-| P1 | Gradient boosting on lagged features; 5-day horizon | Shows complexity is not the fix | Added to the summary |
+| Done (changed) | Prices are downloaded at run time for a fixed window (2015-01-01 to 2025-12-31) instead of committing a snapshot, which avoids redistributing Yahoo data; results are cached for a day | Reproducible numbers without storing third-party data | `make eval` equivalent: `python -m leakagelab.evaluate` reproduces `results/summary.csv` |
+| Done | Features from past data only; walk-forward splits | Correct evaluation | `test_no_lookahead.py` passes |
+| Done | Baselines and linear model; metrics table | Honest comparison | `make eval` writes `results/summary.csv` |
+| Done | `leaky.py` reproducing the 2024 setup | The lesson | The leakage test fails on it, as expected |
+| Done | Gradient boosting on lagged features; 5-day horizon | Shows complexity is not the fix | Added to the summary |
 
 ## Phase 3: app and ship
 
 | P | What | Why | Check |
 | --- | --- | --- | --- |
-| P0 | Streamlit pages: Home, Trap, Honest forecast, Method, with disclaimer | The 60-second path | Smoke test; manual phone check |
-| P0 | CI: ruff, mypy, pytest, pip-audit, gitleaks | Keep it correct | Green on `main` |
+| Done | Streamlit pages: Home, Trap, Honest forecast, Method, with disclaimer | The 60-second path | Smoke test; manual phone check |
+| Done | CI: ruff, mypy, pytest, pip-audit, gitleaks | Keep it correct | Green on `main` |
 | P0 | Deploy to Streamlit Community Cloud; uptime monitor | Live | URL works after sleep |
 | P0 | README rewrite with the real results table, `CHANGELOG.md`, tag `v2.0.0` | Honest showcase | Every number links to `results/` |
 | P1 | Rename the repo (for example `leakage-lab`); GitHub redirects the old URL | Name matches the product | Old URL redirects |

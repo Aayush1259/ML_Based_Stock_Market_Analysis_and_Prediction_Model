@@ -1,0 +1,51 @@
+window,ticker,model,mae_bp,rmse_bp,direction_acc,rmse_vs_no_change,n_days,leaky_r2,leaky_mae_pct,naive_price_r2,naive_price_mae_pct
+2015-01-01 to 2025-12-31,AAPL,No change (tomorrow = today),135.3662,194.5974,,1.0000,1994.0000,,,,
+2015-01-01 to 2025-12-31,AAPL,Historical mean return,135.0681,194.4546,0.5367,0.9993,1994.0000,,,,
+2015-01-01 to 2025-12-31,AAPL,Linear model on past returns,135.9107,195.4196,0.5231,1.0042,1994.0000,,,,
+2015-01-01 to 2025-12-31,AAPL,Gradient boosting on past returns,136.8444,195.4020,0.5221,1.0041,1994.0000,,,,
+2015-01-01 to 2025-12-31,AAPL,"2024 setup (same-day high/low, shuffled split)",,,,,,0.9999,0.4743,0.9990,1.2574
+2015-01-01 to 2025-12-31,AMZN,No change (tomorrow = today),154.6656,217.2317,,1.0000,1994.0000,,,,
+2015-01-01 to 2025-12-31,AMZN,Historical mean return,154.3625,217.2843,0.5307,1.0002,1994.0000,,,,
+2015-01-01 to 2025-12-31,AMZN,Linear model on past returns,154.9223,217.9959,0.5266,1.0035,1994.0000,,,,
+2015-01-01 to 2025-12-31,AMZN,Gradient boosting on past returns,158.7502,223.0750,0.5126,1.0269,1994.0000,,,,
+2015-01-01 to 2025-12-31,AMZN,"2024 setup (same-day high/low, shuffled split)",,,,,,0.9998,0.5163,0.9982,1.4337
+2015-01-01 to 2025-12-31,GOOGL,No change (tomorrow = today),139.5951,195.9886,,1.0000,1994.0000,,,,
+2015-01-01 to 2025-12-31,GOOGL,Historical mean return,139.1575,195.8602,0.5377,0.9993,1994.0000,,,,
+2015-01-01 to 2025-12-31,GOOGL,Linear model on past returns,139.8607,197.0455,0.5366,1.0054,1994.0000,,,,
+2015-01-01 to 2025-12-31,GOOGL,Gradient boosting on past returns,143.4180,200.9834,0.5126,1.0255,1994.0000,,,,
+2015-01-01 to 2025-12-31,GOOGL,"2024 setup (same-day high/low, shuffled split)",,,,,,0.9998,0.4958,0.9987,1.2649
+2015-01-01 to 2025-12-31,MSFT,No change (tomorrow = today),125.2322,179.2742,,1.0000,1994.0000,,,,
+2015-01-01 to 2025-12-31,MSFT,Historical mean return,124.8250,179.1129,0.5395,0.9991,1994.0000,,,,
+2015-01-01 to 2025-12-31,MSFT,Linear model on past returns,125.5836,179.1360,0.5329,0.9992,1994.0000,,,,
+2015-01-01 to 2025-12-31,MSFT,Gradient boosting on past returns,127.8335,182.4648,0.5168,1.0178,1994.0000,,,,
+2015-01-01 to 2025-12-31,MSFT,"2024 setup (same-day high/low, shuffled split)",,,,,,0.9999,0.4276,0.9992,1.1597
+2015-01-01 to 2025-12-31,TSLA,No change (tomorrow = today),285.5672,401.1407,,1.0000,1994.0000,,,,
+2015-01-01 to 2025-12-31,TSLA,Historical mean return,285.2656,401.0036,0.5173,0.9997,1994.0000,,,,
+2015-01-01 to 2025-12-31,TSLA,Linear model on past returns,287.1348,402.2475,0.5023,1.0028,1994.0000,,,,
+2015-01-01 to 2025-12-31,TSLA,Gradient boosting on past returns,290.6476,406.9357,0.5133,1.0144,1994.0000,,,,
+2015-01-01 to 2025-12-31,TSLA,"2024 setup (same-day high/low, shuffled split)",,,,,,0.9997,0.8817,0.9970,2.5434
+2015-01-01 to 2025-12-31,RELIANCE.NS,No change (tomorrow = today),121.2004,175.8005,,1.0000,1944.0000,,,,
+2015-01-01 to 2025-12-31,RELIANCE.NS,Historical mean return,121.1017,175.7330,0.5188,0.9996,1944.0000,,,,
+2015-01-01 to 2025-12-31,RELIANCE.NS,Linear model on past returns,121.7905,176.6262,0.4910,1.0047,1944.0000,,,,
+2015-01-01 to 2025-12-31,RELIANCE.NS,Gradient boosting on past returns,124.1874,178.6283,0.5142,1.0161,1944.0000,,,,
+2015-01-01 to 2025-12-31,RELIANCE.NS,"2024 setup (same-day high/low, shuffled split)",,,,,,0.9999,0.3969,0.9990,1.1962
+2015-01-01 to 2025-12-31,TCS.NS,No change (tomorrow = today),106.2850,150.1354,,1.0000,1944.0000,,,,
+2015-01-01 to 2025-12-31,TCS.NS,Historical mean return,106.3272,150.1331,0.5072,1.0000,1944.0000,,,,
+2015-01-01 to 2025-12-31,TCS.NS,Linear model on past returns,106.7851,151.0984,0.5149,1.0064,1944.0000,,,,
+2015-01-01 to 2025-12-31,TCS.NS,Gradient boosting on past returns,109.2017,154.1577,0.5258,1.0268,1944.0000,,,,
+2015-01-01 to 2025-12-31,TCS.NS,"2024 setup (same-day high/low, shuffled split)",,,,,,0.9998,0.3937,0.9987,1.0502
+2015-01-01 to 2025-12-31,INFY.NS,No change (tomorrow = today),119.5292,172.0150,,1.0000,1944.0000,,,,
+2015-01-01 to 2025-12-31,INFY.NS,Historical mean return,119.4601,172.0002,0.5242,0.9999,1944.0000,,,,
+2015-01-01 to 2025-12-31,INFY.NS,Linear model on past returns,119.5113,172.7757,0.5222,1.0044,1944.0000,,,,
+2015-01-01 to 2025-12-31,INFY.NS,Gradient boosting on past returns,120.6583,173.9875,0.5273,1.0115,1944.0000,,,,
+2015-01-01 to 2025-12-31,INFY.NS,"2024 setup (same-day high/low, shuffled split)",,,,,,0.9999,0.4190,0.9986,1.1715
+2015-01-01 to 2025-12-31,SBIN.NS,No change (tomorrow = today),138.5118,199.3924,,1.0000,1944.0000,,,,
+2015-01-01 to 2025-12-31,SBIN.NS,Historical mean return,138.4636,199.4181,0.5163,1.0001,1944.0000,,,,
+2015-01-01 to 2025-12-31,SBIN.NS,Linear model on past returns,139.3250,200.5817,0.4972,1.0060,1944.0000,,,,
+2015-01-01 to 2025-12-31,SBIN.NS,Gradient boosting on past returns,143.7729,205.7637,0.4806,1.0320,1944.0000,,,,
+2015-01-01 to 2025-12-31,SBIN.NS,"2024 setup (same-day high/low, shuffled split)",,,,,,0.9998,0.5206,0.9986,1.4166
+2015-01-01 to 2025-12-31,HDFCBANK.NS,No change (tomorrow = today),103.0062,152.3735,,1.0000,1944.0000,,,,
+2015-01-01 to 2025-12-31,HDFCBANK.NS,Historical mean return,103.0019,152.3754,0.5142,1.0000,1944.0000,,,,
+2015-01-01 to 2025-12-31,HDFCBANK.NS,Linear model on past returns,103.3224,152.9447,0.5100,1.0037,1944.0000,,,,
+2015-01-01 to 2025-12-31,HDFCBANK.NS,Gradient boosting on past returns,106.9355,157.3890,0.4977,1.0329,1944.0000,,,,
+2015-01-01 to 2025-12-31,HDFCBANK.NS,"2024 setup (same-day high/low, shuffled split)",,,,,,0.9998,0.3512,0.9984,0.9538
