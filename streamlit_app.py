@@ -42,8 +42,9 @@ def results_for(ticker: str):
 
 st.title("Leakage Lab")
 st.markdown(
-    "In 2024 I built a stock price predictor that scored an almost perfect **R² of 0.999**. "
-    "It was not predicting anything. This app shows why, and what an honest forecast looks like."
+    "In 2024 I built a stock price predictor whose errors looked tiny. Re-running its exact setup "
+    "today gives an almost perfect **R² of 0.9999**, yet it was not predicting anything. "
+    "This app shows why, and what an honest forecast looks like."
 )
 st.caption("Educational only. Nothing here is financial advice.")
 

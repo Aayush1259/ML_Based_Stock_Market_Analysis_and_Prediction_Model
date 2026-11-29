@@ -21,16 +21,9 @@ def scramble_from(prices: pd.DataFrame, day: pd.Timestamp, seed: int = 1) -> pd.
 
 
 def honest_inputs_for(prices: pd.DataFrame, day: pd.Timestamp) -> pd.Series:
-    """Features used to forecast ``day``: the row of the previous trading day."""
-    frame = make_features(prices.assign(Close=prices["Close"]))
+    """Features used to forecast ``day``: the feature row of the previous trading day."""
     prev = prices.index[prices.index.get_loc(day) - 1]
-    return frame.loc[prev, FEATURES] if prev in frame.index else _features_without_target(prices, prev)
-
-
-def _features_without_target(prices: pd.DataFrame, row: pd.Timestamp) -> pd.Series:
-    # make_features drops the last row (no target yet); rebuild it without the target.
-    padded = pd.concat([prices, prices.iloc[[-1]].set_axis([prices.index[-1] + pd.offsets.BDay()])])
-    return make_features(padded).loc[row, FEATURES]
+    return make_features(prices).loc[prev, FEATURES]
 
 
 def test_honest_features_ignore_the_future(prices):

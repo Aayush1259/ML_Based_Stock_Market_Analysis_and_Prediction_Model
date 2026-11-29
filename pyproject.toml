@@ -19,7 +19,7 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]  # needed for the SPDX "license" string
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]

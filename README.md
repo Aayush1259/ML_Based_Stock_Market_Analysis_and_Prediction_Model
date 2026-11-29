@@ -1,9 +1,9 @@
 # Leakage Lab
 
-In 2024 I built a stock price predictor that scored an R² of 0.999. It was not
-predicting anything. Leakage Lab is the rebuild: an interactive app that shows the
-leak beside an honest, walk-forward forecast and simple baselines, for ten US and
-Indian stocks.
+In 2024 I built a stock price predictor whose errors looked tiny. Re-running its exact
+setup gives an R² of 0.9997 to 0.9999, yet it was not predicting anything. Leakage Lab
+is the rebuild: an interactive app that shows the leak beside an honest, walk-forward
+forecast and simple baselines, for ten US and Indian stocks.
 
 **Live app:** deploy link coming soon (Streamlit Community Cloud; see [Deploy](#deploy)).
 
