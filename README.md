@@ -5,7 +5,7 @@ setup gives an R² of 0.9997 to 0.9999, yet it was not predicting anything. Leak
 is the rebuild: an interactive app that shows the leak beside an honest, walk-forward
 forecast and simple baselines, for ten US and Indian stocks.
 
-**Live app:** deploy link coming soon (Streamlit Community Cloud; see [Deploy](#deploy)).
+**Live results page:** [finflexx-aayush1259.netlify.app](https://finflexx-aayush1259.netlify.app/) · **Interactive app:** Streamlit Community Cloud (see [Deploy](#deploy)).
 
 Educational only. Nothing here is financial advice.
 
@@ -90,6 +90,9 @@ CI runs ruff, the tests, `pip-audit` and a secret scan on every push.
 1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub.
 2. **Create app** → this repository, branch `main`, main file `streamlit_app.py`.
 3. Deploy. No secrets are needed.
+
+The static results page on Netlify is `site/index.html`, generated from `results/summary.csv`:
+`python scripts/build_site.py` (set `APP_URL` to add the Streamlit link). `netlify.toml` publishes `site/`.
 
 ## Project layout
 

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leakage Lab · Aayush Modi</title>
+<meta name="description" content="Why a 2024 stock predictor scored R² 0.999 without predicting anything, and what an honest walk-forward forecast shows.">
+<style>
+:root { --bg:#fbfaf7; --card:#fff; --ink:#1c1c1c; --body:#3c3c3c; --mute:#5f5f5c; --line:#e4e2db; --accent:#24513a; --soft:#f1f3ef; }
+@media (prefers-color-scheme: dark) { :root { --bg:#121212; --card:#1a1a1b; --ink:#ecebe6; --body:#c8c7c2; --mute:#9c9c96; --line:#343432; --accent:#8fc9a3; --soft:#202321; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--body); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:880px; margin:0 auto; padding:48px 20px 72px; }
+h1,h2 { color:var(--ink); line-height:1.2; }
+h1 { font-size:clamp(2rem,1.4rem+2.6vw,3rem); margin:.2em 0 .3em; letter-spacing:-.02em; }
+h2 { font-size:1.35rem; margin:2.4em 0 .6em; }
+.kicker { text-transform:uppercase; letter-spacing:.14em; font-size:.75rem; color:var(--accent); font-weight:600; }
+.lede { font-size:1.15rem; max-width:62ch; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:28px 0; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+.stat b { display:block; color:var(--ink); font-size:1.9rem; letter-spacing:-.02em; }
+.stat span { font-size:.92rem; color:var(--mute); }
+.table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:14px; background:var(--card); }
+table { border-collapse:collapse; width:100%; min-width:620px; font-size:.95rem; }
+th,td { padding:10px 14px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+th[scope=row], thead th:first-child { text-align:left; color:var(--ink); font-weight:600; }
+thead th { color:var(--mute); font-weight:600; font-size:.82rem; background:var(--soft); }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom:0; }
+.t { color:var(--mute); font-weight:400; font-size:.85em; }
+ul { padding-left:1.2em; } li { margin:.3em 0; }
+a { color:var(--accent); text-underline-offset:2px; }
+.actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:24px; }
+.btn { display:inline-block; background:var(--ink); color:var(--bg); text-decoration:none; padding:10px 18px; border-radius:999px; font-weight:600; }
+.btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+.note { color:var(--mute); font-size:.95rem; }
+code { background:var(--soft); padding:.1em .35em; border-radius:6px; font-size:.92em; }
+footer { margin-top:56px; color:var(--mute); font-size:.9rem; border-top:1px solid var(--line); padding-top:18px; }
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">Machine learning · honest evaluation</p>
+<h1>Leakage Lab</h1>
+<p class="lede">In 2024 I built a stock price predictor whose errors looked tiny. Re-running its exact setup gives an R² of 0.9997 to 0.9999. It was not predicting anything. This page shows why, and what an honest forecast looks like.</p>
+
+<div class="stats">
+  <div class="stat"><b>0.9997–0.9999</b><span>R² of the 2024 setup, on ten stocks</span></div>
+  <div class="stat"><b>0.997–0.999</b><span>R² of “today = yesterday”, which forecasts nothing</span></div>
+  <div class="stat"><b>-0.1%</b><span>best honest model’s error vs “no change” (lower is better)</span></div>
+</div>
+
+<h2>The trap</h2>
+<ul>
+  <li>The 2024 model predicted each day’s <strong>closing</strong> price from that <strong>same day’s</strong> open, high and low. The high and low are known only once the day is over, and the close always sits between them.</li>
+  <li>It used a shuffled train/test split, so it trained on days after the ones it was tested on.</li>
+  <li>On price levels a high R² is almost free: prices are always close to yesterday’s.</li>
+</ul>
+
+<h2>An honest test</h2>
+<p>Each model predicts <strong>tomorrow’s return</strong> from what was known at today’s close (recent returns, 20-day volatility and momentum). It is trained on the past, tested on the next month, then refitted (walk-forward validation), over about 1,994 trading days per stock. The table shows each model’s forecast error compared with “no change”.</p>
+<div class="table-wrap" role="region" aria-label="Results table (scrolls sideways on small screens)" tabindex="0">
+<table>
+<caption class="note" style="text-align:left;padding:10px 14px">Error vs “no change” (RMSE of next-day returns). “same” = within 0.05%. Data: Yahoo Finance daily prices, 2015-01-01 to 2025-12-31.</caption>
+<thead><tr><th scope="col">Stock</th><th scope="col">2024 setup R²</th><th scope="col">Historical mean</th><th scope="col">Linear model</th><th scope="col">Gradient boosting</th></tr></thead>
+<tbody>
+<tr><th scope='row'>Apple <span class='t'>AAPL</span></th><td>0.9999</td><td>-0.1%</td><td>+0.4%</td><td>+0.4%</td></tr>
+<tr><th scope='row'>Amazon <span class='t'>AMZN</span></th><td>0.9998</td><td>same</td><td>+0.4%</td><td>+2.7%</td></tr>
+<tr><th scope='row'>Alphabet <span class='t'>GOOGL</span></th><td>0.9998</td><td>-0.1%</td><td>+0.5%</td><td>+2.6%</td></tr>
+<tr><th scope='row'>Microsoft <span class='t'>MSFT</span></th><td>0.9999</td><td>-0.1%</td><td>-0.1%</td><td>+1.8%</td></tr>
+<tr><th scope='row'>Tesla <span class='t'>TSLA</span></th><td>0.9997</td><td>same</td><td>+0.3%</td><td>+1.4%</td></tr>
+<tr><th scope='row'>Reliance Industries <span class='t'>RELIANCE.NS</span></th><td>0.9999</td><td>same</td><td>+0.5%</td><td>+1.6%</td></tr>
+<tr><th scope='row'>Tata Consultancy Services <span class='t'>TCS.NS</span></th><td>0.9998</td><td>same</td><td>+0.6%</td><td>+2.7%</td></tr>
+<tr><th scope='row'>Infosys <span class='t'>INFY.NS</span></th><td>0.9999</td><td>same</td><td>+0.4%</td><td>+1.2%</td></tr>
+<tr><th scope='row'>State Bank of India <span class='t'>SBIN.NS</span></th><td>0.9998</td><td>same</td><td>+0.6%</td><td>+3.2%</td></tr>
+<tr><th scope='row'>HDFC Bank <span class='t'>HDFCBANK.NS</span></th><td>0.9998</td><td>same</td><td>+0.4%</td><td>+3.3%</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>What this says:</strong> no model beats “no change” by a meaningful margin. That is the expected, honest result for daily returns of large, heavily traded stocks. A test in the repository fails on the 2024 setup and passes on the new pipeline, so the leak cannot come back unnoticed.</p>
+
+<div class="actions">
+  <span class="note">The interactive app runs with <code>streamlit run streamlit_app.py</code>; a hosted link will appear here.</span>
+  <a class="btn ghost" href="https://github.com/Aayush1259/ML_Based_Stock_Market_Analysis_and_Prediction_Model">Code, tests and method</a>
+</div>
+
+<footer>Built by <a href="https://aayushmodi18.netlify.app/">Aayush Modi</a>. Educational only; nothing here is financial advice. Numbers generated from <code>results/summary.csv</code>.</footer>
+</main>
+</body>
+</html>
