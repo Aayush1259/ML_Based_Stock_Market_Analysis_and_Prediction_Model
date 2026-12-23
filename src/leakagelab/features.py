@@ -17,8 +17,8 @@ def log_returns(close: pd.Series) -> pd.Series:
     return np.log(close).diff()
 
 
-def make_features(prices: pd.DataFrame) -> pd.DataFrame:
-    """Return a frame of features plus ``target`` (next-day log return)."""
+def feature_frame(prices: pd.DataFrame) -> pd.DataFrame:
+    """Features and target for every day. The last day has features but no target yet."""
     r = log_returns(prices["Close"])
     out = pd.DataFrame(index=prices.index)
     for lag in LAGS:
@@ -26,7 +26,12 @@ def make_features(prices: pd.DataFrame) -> pd.DataFrame:
     out["vol_20"] = r.rolling(20).std()
     out["mom_20"] = r.rolling(20).sum()
     out["target"] = r.shift(-1)
-    return out.dropna()
+    return out
+
+
+def make_features(prices: pd.DataFrame) -> pd.DataFrame:
+    """Return a frame of features plus ``target`` (next-day log return), complete rows only."""
+    return feature_frame(prices).dropna()
 
 
 FEATURES = [f"ret_lag{lag}" for lag in LAGS] + ["vol_20", "mom_20"]

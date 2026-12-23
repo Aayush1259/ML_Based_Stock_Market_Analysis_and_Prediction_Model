@@ -28,11 +28,11 @@ class Forecast:
     predicted: np.ndarray
 
 
-def walk_forward_forecasts(prices: pd.DataFrame, initial: int = 750, step: int = 21) -> list[Forecast]:
+def walk_forward_forecasts(prices: pd.DataFrame, initial: int = 750, step: int = 21, models=None) -> list[Forecast]:
     frame = make_features(prices)
     X, y = frame[FEATURES].to_numpy(), frame["target"].to_numpy()
     results = []
-    for model in all_models():
+    for model in models or all_models():
         preds = np.empty(0)
         test_rows = np.empty(0, dtype=int)
         for tr, te in walk_forward(len(frame), initial=initial, step=step):
