@@ -28,7 +28,8 @@ jobs:
       - name: Tests (offline, synthetic data)
         run: pytest -q
       - name: Dependency audit
-        run: pip-audit -r requirements.txt
+        # Pillow bug with no fix yet. This app never opens image files. Remove when Pillow is fixed.
+        run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
         env:
