@@ -1,21 +1,39 @@
-# Leakage Lab
+# FinFlexx
 
-In 2024 I built a stock price predictor whose errors looked tiny. Re-running its exact
-setup gives an R² of 0.9997 to 0.9999, yet it was not predicting anything. Leakage Lab
-is the rebuild: an interactive app that shows the leak beside an honest, walk-forward
-forecast and simple baselines, for ten US and Indian stocks.
+Explore ten US and Indian stocks, read market news, and see a next-day forecast that shows
+how often it is wrong.
 
-**Live results page:** [finflexx-aayush1259.netlify.app](https://finflexx-aayush1259.netlify.app/) · **Interactive app:** Streamlit Community Cloud (see [Deploy](#deploy)).
+**Website:** [finflexx-aayush1259.netlify.app](https://finflexx-aayush1259.netlify.app/)
 
-Educational only. Nothing here is financial advice.
+For learning only. Nothing here is financial advice.
 
-## What it shows
+## What it does
 
-| View | What you see |
+| Page | What you can do |
 | --- | --- |
-| The trap | The 2024 setup (same-day open, high and low → that day's close, shuffled split) and its near-perfect score, plus why "tomorrow = today" also scores R² ≈ 0.999 on prices |
-| Honest forecast | Next-day returns predicted from past data only, tested walk-forward, against "no change" and the historical mean |
-| Method | Data, features, validation, and the test that guards against leakage |
+| Home | Live ticker, search, price chart, and the ten stocks |
+| News | Market headlines, or headlines for one stock |
+| Explore Stocks | Price chart for any stock and time frame |
+| Predict | A next-day forecast with its usual range, how often its direction was right, and its last 60 forecasts beside what happened |
+| Watchlist | Save stocks in your own browser. No account or password |
+| Leakage Lab | Why the 2024 version scored 0.9999 without predicting anything |
+
+The 2024 version scored almost perfectly because it used each day's high and low to work out
+that same day's close. This version keeps the FinFlexx interface and replaces the model with
+one tested only on days it had not seen.
+
+## How the website works
+
+- `site/` is plain HTML, CSS and JavaScript. There is no server, database or API key.
+- Charts, quotes and news are TradingView's public embeds. Indian stocks use their BSE listing,
+  because the free charts do not include NSE.
+- Forecasts and test results are in `site/data.json`, made by `scripts/build_site.py`. Only
+  percentages are stored, never Yahoo's prices. Forecasts do not update by themselves.
+
+```bash
+python scripts/serve.py                      # http://localhost:8080, with the live security headers
+PYTHONPATH=src python scripts/build_site.py --forecasts   # refresh the forecasts
+```
 
 ## Results
 
@@ -41,6 +59,22 @@ No model beats "no change" by a meaningful margin, which is the expected and hon
 result for daily returns. The leaky setup's R² looks perfect on every stock, yet the
 zero-skill rule "today's close = yesterday's close" also scores R² 0.997 to 0.999 on
 price levels.
+
+## The maths
+
+`C`, `O`, `H` and `L` are the day's close, open, high and low. `r` is the daily log return.
+
+| Step | Formula | Why |
+| --- | --- | --- |
+| 2024 model (leaky) | `Ĉ(t) = b0 + b1·O(t) + b2·H(t) + b3·L(t)` | `H(t)` and `L(t)` are known only after day `t`, and `L ≤ C ≤ H` |
+| Score | `R² = 1 − Σ(C − Ĉ)² / Σ(C − mean C)²` | Prices drift far from their mean, so R² on prices is close to 1 for almost any nearby guess |
+| Check | `Ĉ(t) = C(t−1)` | Has no skill and still scores above 0.99 |
+| Honest target | `r(t+1) = ln(C(t+1) / C(t))` | Removes the price level |
+| Inputs | returns of days `t, t−1, t−2, t−4, t−9`; 20-day standard deviation and sum of `r`; each scaled with training days only | All are known at the close of day `t` |
+| Linear model | minimise `Σ(r − b0 − z·b)² + α·Σb²`, `α = 1` | Ridge regression keeps weights small |
+| Walk-forward | train on days `1…n`, test on the next 21, then `n = n + 21`, from `n = 750` | Tested days always come later |
+| Result | `RMSE(model) / RMSE(no change)`, where `RMSE = √mean((r − r̂)²)` | 1.000 is the same as predicting no change |
+| Usual miss | 80th percentile of the absolute miss over the last 250 days | The range on the Predict page |
 
 ## How it works
 
@@ -87,18 +121,21 @@ CI runs ruff, the tests, `pip-audit` and a secret scan on every push.
 
 ## Deploy
 
+The Streamlit app is optional:
+
 1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub.
 2. **Create app** → this repository, branch `main`, main file `streamlit_app.py`.
 3. Deploy. No secrets are needed.
 
-The static results page on Netlify is `site/index.html`, generated from `results/summary.csv`:
-`python scripts/build_site.py` (set `APP_URL` to add the Streamlit link). `netlify.toml` publishes `site/`.
+Netlify publishes `site/` as it is (`netlify.toml`). No secrets are needed.
 
 ## Project layout
 
 | Path | What it holds |
 | --- | --- |
-| `streamlit_app.py` | The app |
+| `site/` | The website |
+| `scripts/` | Build the site data, serve it locally |
+| `streamlit_app.py` | The Leakage Lab as an interactive Python app |
 | `src/leakagelab/` | Data loading, features, walk-forward splits, models, the 2024 setup, evaluation |
 | `tests/` | Leakage guard, pipeline and app tests |
 | `results/summary.csv` | Evaluation output used in this README |
