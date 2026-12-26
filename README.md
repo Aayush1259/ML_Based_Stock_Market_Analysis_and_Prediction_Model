@@ -55,8 +55,9 @@ RMSE of next-day return forecasts relative to "no change" (1.000 = same error; l
 | SBIN.NS | 1.000 | 1.006 | 1.032 | 0.9998 |
 | HDFCBANK.NS | 1.000 | 1.004 | 1.033 | 0.9998 |
 
-No model beats "no change" by a meaningful margin, which is the expected and honest
-result for daily returns. The leaky setup's R² looks perfect on every stock, yet the
+No model beats "no change". A Diebold-Mariano test on each of the 30 pairs of model and stock
+finds none with really smaller errors (the smallest p-value is 0.19, and it would need to be
+under 0.05). That is the expected and honest result for daily returns. The leaky setup's R² looks perfect on every stock, yet the
 zero-skill rule "today's close = yesterday's close" also scores R² 0.997 to 0.999 on
 price levels.
 

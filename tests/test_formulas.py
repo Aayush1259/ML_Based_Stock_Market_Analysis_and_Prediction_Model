@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from leakagelab.evaluate import Forecast, score, summarise, walk_forward_forecasts
+from leakagelab.evaluate import Forecast, beats_no_change, score, summarise, walk_forward_forecasts
 from leakagelab.features import FEATURES, make_features
 from leakagelab.leaky import price_level_naive, run_leaky
 from leakagelab.models import LinearLagged
@@ -82,3 +82,15 @@ def test_9_range_uses_earlier_misses_and_widens_in_rough_markets(prices):
     rough = moves.copy()
     rough[day] *= 2
     assert np.isclose(usual_miss(miss, rough)[day], by_hand * 2**0.75)
+
+
+def test_10_significance_test_finds_real_skill_and_ignores_luck():
+    rng = np.random.default_rng(0)
+    actual = rng.normal(0, 0.01, 2000)
+    dates = pd.bdate_range("2015-01-01", periods=2000)
+    real = Forecast("sees part of the move", dates, actual, actual * 0.3)
+    assert beats_no_change(real) < 0.001
+    assert beats_no_change(Forecast("no change", dates, actual, np.zeros(2000))) == 1.0
+    # Useless forecasts should pass at the 5% level about 5% of the time, or less.
+    lucky = [beats_no_change(Forecast("noise", dates, actual, rng.normal(0, 0.001, 2000))) < 0.05 for _ in range(200)]
+    assert np.mean(lucky) <= 0.08

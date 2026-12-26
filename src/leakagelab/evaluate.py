@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+from math import erfc, sqrt
 from pathlib import Path
 
 import numpy as np
@@ -54,6 +55,19 @@ def score(f: Forecast) -> dict[str, float]:
     }
 
 
+def beats_no_change(f: Forecast, lags: int = 5) -> float:
+    """Diebold-Mariano test, one-sided. A small p-value means the errors are really smaller.
+
+    Compares squared errors day by day. The variance allows for nearby days being alike.
+    """
+    gain = f.actual**2 - (f.actual - f.predicted) ** 2  # positive on days the model is closer
+    n, x = len(gain), gain - gain.mean()
+    var = np.mean(x * x) + 2 * sum((1 - k / (lags + 1)) * np.sum(x[k:] * x[:-k]) / n for k in range(1, lags + 1))
+    if var <= 0:
+        return 1.0
+    return 0.5 * erfc(gain.mean() / sqrt(var / n) / sqrt(2))
+
+
 def summarise(prices: pd.DataFrame) -> pd.DataFrame:
     rows = []
     forecasts = walk_forward_forecasts(prices)
@@ -61,6 +75,7 @@ def summarise(prices: pd.DataFrame) -> pd.DataFrame:
     for f in forecasts:
         s = score(f)
         s["rmse_vs_no_change"] = s["rmse_bp"] / base_rmse
+        s["p_beats_no_change"] = beats_no_change(f)
         rows.append({"model": f.model, **s, "n_days": len(f.actual)})
     return pd.DataFrame(rows)
 
