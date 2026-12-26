@@ -117,7 +117,7 @@ function forecastResult(s) {
     ...(age > 5 ? [el("p", { class: "note" }, `This forecast is ${age} days old. It shows how the method works, not what to expect tomorrow.`)] : []),
     el("div", { class: "cards" },
       card("Forecast change", percent(f.forecast_pct), "from the closing price that day", tone),
-      card("Usual range", `${low} to ${high}`, "forecast plus or minus its usual miss"),
+      card("Usual range", `${low} to ${high}`, `held on ${Math.round(f.range_held_pct)}% of the last ${f.days_checked} trading days`),
       card("Direction right", `${Math.round(f.direction_right_pct)}%`, `of the last ${f.days_checked} trading days`)),
     el("p", { class: "note" }, sure
       ? "This forecast is larger than the model's usual miss, but it can still be wrong. Do not trade on it."
@@ -142,7 +142,7 @@ const maths = () => [
     formula("6. The honest linear model", "minimise Σ(rₜ₊₁ − b₀ − z·b)² + α·Σb²,   α = 1", "Ridge regression. The second part keeps the weights small, so the model does not chase noise."),
     formula("7. Walk-forward test", "train on days 1…n → test on n+1…n+21 → n = n + 21", "Starts with 750 days, about three years. Every tested day comes after every day the model learned from."),
     formula("8. The final result", "RMSE = √(mean of (r − r̂)²),   shown = RMSE model ÷ RMSE “no change” − 1", "“No change” predicts r̂ = 0. Above 0% is worse than predicting nothing, and below 0% is better."),
-    formula("9. The range on the Predict page", "usual miss = 80th percentile of |r − r̂| over the last 250 days", "In that year, the miss was smaller than this on 8 days out of 10.")),
+    formula("9. The range on the Predict page", "usual miss = 80th percentile of |r − r̂| ÷ v^0.75 over the last 250 days, × today's v^0.75", "v is the recent size of daily moves. The range gets wider when the market is rough, and aims to hold on 8 days out of 10.")),
 ];
 
 // ---------- Pages ----------

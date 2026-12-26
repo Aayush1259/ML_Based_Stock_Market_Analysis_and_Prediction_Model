@@ -1,11 +1,13 @@
 """Every formula shown on the Leakage Lab page, worked out by hand and compared with the project's code."""
 
 import numpy as np
+import pandas as pd
 
 from leakagelab.evaluate import Forecast, score, summarise, walk_forward_forecasts
 from leakagelab.features import FEATURES, make_features
 from leakagelab.leaky import price_level_naive, run_leaky
 from leakagelab.models import LinearLagged
+from leakagelab.predict import recent_moves, usual_miss
 from leakagelab.splits import walk_forward
 
 
@@ -66,3 +68,17 @@ def test_8_error_against_no_change(prices):
     assert np.isclose(score(f)["rmse_bp"], rmse * 1e4)
     shown = summarise(prices).set_index("model").loc[LinearLagged.name, "rmse_vs_no_change"]
     assert np.isclose(shown, rmse / nothing)
+
+
+def test_9_range_uses_earlier_misses_and_widens_in_rough_markets(prices):
+    moves = recent_moves(prices["Close"])
+    miss = pd.Series(np.abs(np.random.default_rng(1).normal(0, 0.01, 400)), index=prices.index[-400:])
+    day = miss.index[300]
+    scale = moves[miss.index] ** 0.75
+    by_hand = np.quantile((miss / scale)[50:300], 0.8) * scale[day]
+    assert np.isclose(usual_miss(miss, moves)[day], by_hand)
+
+    # The same misses give a wider range when recent moves are larger.
+    rough = moves.copy()
+    rough[day] *= 2
+    assert np.isclose(usual_miss(miss, rough)[day], by_hand * 2**0.75)

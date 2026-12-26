@@ -60,6 +60,22 @@ result for daily returns. The leaky setup's R² looks perfect on every stock, ye
 zero-skill rule "today's close = yesterday's close" also scores R² 0.997 to 0.999 on
 price levels.
 
+### Does the range hold?
+
+The Predict page shows a range that should hold on 8 days out of 10. The first version used the
+same width on calm and rough days, so it failed when prices moved most. The new one follows
+recent moves. Its setting was chosen on 2018 to 2021 and checked on 2022 to 2025, 9,935 forecasts
+across the ten stocks (`python scripts/check_range.py`, `results/range.csv`):
+
+| Days (goal: 80%) | Same width | Follows recent moves |
+| --- | --- | --- |
+| All | 79.7% | 80.1% |
+| Rough: the 20% of days with the largest recent moves | 69.9% | 81.6% |
+| Calm: the 20% with the smallest | 86.3% | 78.7% |
+
+The average width is almost the same (2.16% and 2.19%). It says how big a move could be, not
+which way it goes.
+
 ## The maths
 
 `C`, `O`, `H` and `L` are the day's close, open, high and low. `r` is the daily log return.
@@ -74,7 +90,7 @@ price levels.
 | Linear model | minimise `Σ(r − b0 − z·b)² + α·Σb²`, `α = 1` | Ridge regression keeps weights small |
 | Walk-forward | train on days `1…n`, test on the next 21, then `n = n + 21`, from `n = 750` | Tested days always come later |
 | Result | `RMSE(model) / RMSE(no change)`, where `RMSE = √mean((r − r̂)²)` | 1.000 is the same as predicting no change |
-| Usual miss | 80th percentile of the absolute miss over the last 250 days | The range on the Predict page |
+| Usual miss | 80th percentile of `abs(miss) / v^0.75` over the last 250 days, times today's `v^0.75` | The range on the Predict page. `v` is the recent size of daily moves |
 
 ## How it works
 
