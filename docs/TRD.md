@@ -1,82 +1,64 @@
-# Leakage Lab: technical requirements
+# FinFlexx: technical design
 
-Status: draft for v2.0 · Owner: Aayush Modi · Last updated: 2026-11-28 · Rules: `docs/STANDARDS.md`
+Status: matches the code · Owner: Aayush Modi · Last updated: 2026-12-26 · Rules: `docs/STANDARDS.md`
 
-## 1. Current state (v1, 2024)
-
-XAMPP (Apache, PHP, MySQL) website with `login`, `signup` and `watchlist` tables,
-static HTML pages per ticker, and 13 Streamlit apps started together by a batch file
-(ports 8501–8513).
-
-| Area | Problem | Effect |
-| --- | --- | --- |
-| Security | `php/watchlist.php` builds SQL from `$_POST['images']` | SQL injection |
-| Security | Passwords stored in plain text; `details.php` prints the last logged-in user's password into the page | Credential exposure |
-| Security | "Current user" is the newest row in `login`; no sessions | Anyone sees whoever logged in last |
-| Security | NewsAPI key hard-coded in `python/news.py` | Leaked key; revoke |
-| ML | `X = [open, high, low]`, `y = close` on the same day | Target leakage: not a forecast |
-| ML | `train_test_split(shuffle=True)` on a time series | Look-ahead: trains on the future |
-| ML | No baseline; MSE/MAE/RMSE on price levels only | Scores look good and mean nothing |
-| Code | 10 per-ticker scripts that differ by a few lines; 26 near-identical HTML pages | Duplication |
-| Ops | Live `yfinance`/`yahoo_fin` calls; Yahoo often blocks cloud IPs | Breaks when deployed |
-| Repo | Videos, screenshots and images committed; `CMD codes.txt`; no dependency file, tests or licence | Heavy, unrunnable |
-
-## 2. Target architecture (v2.0)
+## Overview
 
 ```mermaid
 flowchart LR
-  D[data/snapshot/*.parquet, daily OHLCV, fixed end date] --> F[features.py: lagged returns only]
-  F --> S[splits.py: walk-forward, expanding window]
-  S --> M[models.py: naive, mean, linear, optional GBM]
-  M --> E[evaluate.py: MAE, RMSE, directional accuracy vs baselines]
-  E --> A[Streamlit app: Trap / Honest / Method]
-  L[leaky.py: the 2024 setup, kept for the demo] --> A
+  Y[Yahoo Finance, daily prices] --> F[features.py: past returns only]
+  F --> W[splits.py: train on the past, test the next 21 days]
+  W --> M[models.py: no change, mean, ridge, boosting]
+  M --> E[evaluate.py: errors and significance test]
+  M --> P[predict.py: forecast and range]
+  E --> R[results/summary.csv]
+  R --> B[build_site.py]
+  P --> B
+  B --> J[site/data.json]
+  J --> S[Static website on Netlify]
+  T[TradingView embeds] --> S
 ```
 
-Decisions:
+There is no server. The website is files, so there is nothing to keep running or to break into.
 
-| # | Decision | Why |
+## Decisions
+
+| Decision | Why | What was turned down |
 | --- | --- | --- |
-| 1 | Delete the PHP/MySQL site entirely | Securing it costs more than it is worth; accounts are out of scope |
-| 2 | One Streamlit app with pages, deployed on Streamlit Community Cloud | Free, one URL, already the project's UI library |
-| 3 | Predict next-day returns, not price levels | Price levels make any model look good (prices are close to yesterday's) |
-| 4 | Walk-forward validation (expanding window, refit monthly) | The only honest way to test a time-series forecast |
-| 5 | Baselines always shown | A model is only interesting if it beats "tomorrow equals today" |
-| 6 | Committed data snapshot (if the licence allows) with a refresh script | Reproducible results; no runtime calls to blocked APIs |
-| 7 | Keep the leaky setup as a clearly labelled module | The lesson is the point of v2 |
+| Predict the daily change, not the price | Any guess near yesterday's price scores above 0.99 on prices | Price-level models |
+| Walk-forward test, refitted every 21 days | The model never sees days after the ones it is tested on | A random split, which caused the 2024 mistake |
+| Always compare with "no change" | A model matters only if it beats doing nothing | Showing R² alone |
+| Range follows recent moves, to the power 0.75 | One width for every day held on only 70% of rough days | Following moves fully: held on 76% of calm days |
+| Choose the 0.75 on 2018 to 2021, check on 2022 to 2025 | A setting looks better than it is on the data that chose it | One score on all years |
+| Diebold-Mariano test, 5 days of overlap | Says whether a small gap could be luck | Judging by eye |
+| Static site with a saved JSON file | Free, fast and safe. Forecasts change once a day at most | A Python server, a database, Redis |
 
-## 3. Modules
+## Data
 
-```text
-src/leakagelab/
-  data.py        load snapshot; refresh script (offline, owner-run)
-  features.py    lagged log returns (1, 5, 20 days), rolling volatility; uses data up to t-1 only
-  splits.py      walk_forward(index, start, step) -> (train_idx, test_idx) pairs
-  models.py      NaiveLast, MeanReturn, LinearLagged, (P1) GradientBoostingLagged
-  leaky.py       same-day open/high/low -> close, shuffled split (for the demo only)
-  evaluate.py    metrics and summary table; CLI: python -m leakagelab.evaluate
-app/
-  Home.py, pages/1_Trap.py, pages/2_Honest_forecast.py, pages/3_Method.py
-tests/           test_no_lookahead.py, test_splits.py, test_metrics.py, test_app_smoke.py
-```
+`site/data.json`, written only by `scripts/build_site.py`. For each stock: test results, and a
+forecast with `as_of`, `forecast_pct`, `usual_miss_pct`, `range_held_pct`, `direction_right_pct`
+and the last 60 forecasts beside what happened.
 
-## 4. Leakage guard
+## Security
 
-`test_no_lookahead.py` shifts the future: it replaces every row after time t with
-random values and checks that features and predictions at time t do not change. The
-test must fail for `leaky.py` and pass for the honest pipeline.
+- `netlify.toml` sends a Content Security Policy, HSTS, `nosniff` and a permissions policy.
+- Text is always added as text, never as HTML. A test checks this.
+- TradingView runs in sandboxed frames. No keys exist, so none can leak.
+- CI runs `pip-audit` and a secret scan on every push.
 
-## 5. Testing, CI, deployment
+## Tests
 
-- pytest, ruff, mypy; `pip-audit`; gitleaks. Streamlit app smoke test with
-  `streamlit.testing`.
-- Python 3.12, `pyproject.toml`, `uv.lock`. `requirements.txt` exported for Streamlit Cloud.
-- Streamlit Community Cloud from `main`; uptime monitor on the app URL.
-
-## 6. Risks
-
-| Risk | Mitigation |
+| File | Checks |
 | --- | --- |
-| Snapshot licence not allowed | Fetch at build time with caching; document the source |
-| Honest model is no better than the baseline | Show that clearly; it is the expected and correct result for daily returns |
-| Reviewers read the old PHP in history | README states v1 is retired and why; tag `v1-college` before removal |
+| `test_no_lookahead.py` | Changing the future does not change a forecast. The 2024 setup fails this |
+| `test_formulas.py` | Every formula on the site, worked out by hand |
+| `test_site.py` | The site's data matches the results file, and the pages hold no keys or unsafe HTML |
+| `test_pipeline.py`, `test_app.py` | The steps together, and the Streamlit app |
+
+## Risks
+
+| Risk | What is done |
+| --- | --- |
+| Yahoo refuses requests | A clear message. The website still shows the last saved forecast with its date |
+| Someone trades on it | No advice, the range and the direction score are always shown |
+| Yahoo corrects old prices | Results name their dates, and can be made again |
