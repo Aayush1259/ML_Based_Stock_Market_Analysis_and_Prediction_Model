@@ -223,8 +223,8 @@ const pages = {
     };
     draw(data.stocks[0].ticker);
     const cell = (n) => el("td", {}, Math.abs(n) < 0.05 ? "same" : percent(n, 1));
-    return ["Leakage Lab", [
-      ...heading("Leakage Lab: why 99.9% was wrong", "The first FinFlexx, in 2024, scored almost perfectly. It was not predicting anything."),
+    return ["The 2024 mistake", [
+      ...heading("Why 99.9% was wrong", "The first FinFlexx, in 2024, scored almost perfectly. It was not predicting anything."),
       el("div", { class: "row" }, stockPicker(data.stocks[0].ticker, draw)),
       box,
       el("h2", {}, "What went wrong"),

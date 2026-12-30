@@ -1,4 +1,4 @@
-# Leakage Lab: improvement plan
+# FinFlexx: improvement plan
 
 P0 must, P1 should, P2 could. One phase at a time; nothing pushed or deployed without
 the owner's go-ahead.

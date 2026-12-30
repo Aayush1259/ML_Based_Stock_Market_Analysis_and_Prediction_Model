@@ -1,4 +1,4 @@
-"""Every formula shown on the Leakage Lab page, worked out by hand and compared with the project's code."""
+"""Every formula shown on the 2024 mistake page, worked out by hand and compared with the project's code."""
 
 import numpy as np
 import pandas as pd

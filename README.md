@@ -16,7 +16,7 @@ For learning only. Nothing here is financial advice.
 | Explore Stocks | Price chart for any stock and time frame |
 | Predict | A next-day forecast with its usual range, how often its direction was right, and its last 60 forecasts beside what happened |
 | Watchlist | Save stocks in your own browser. No account or password |
-| Leakage Lab | Why the 2024 version scored 0.9999 without predicting anything |
+| The 2024 mistake | Why the 2024 version scored 0.9999 without predicting anything |
 
 The 2024 version scored almost perfectly because it used each day's high and low to work out
 that same day's close. This version keeps the FinFlexx interface and replaces the model with
@@ -152,7 +152,7 @@ Netlify publishes `site/` as it is (`netlify.toml`). No secrets are needed.
 | --- | --- |
 | `site/` | The website |
 | `scripts/` | Build the site data, serve it locally |
-| `streamlit_app.py` | The Leakage Lab as an interactive Python app |
+| `streamlit_app.py` | The 2024 mistake as an interactive Python app |
 | `src/leakagelab/` | Data loading, features, walk-forward splits, models, the 2024 setup, evaluation |
 | `tests/` | Leakage guard, pipeline and app tests |
 | `results/summary.csv` | Evaluation output used in this README |

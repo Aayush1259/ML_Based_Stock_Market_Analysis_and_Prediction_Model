@@ -1,4 +1,4 @@
-"""Leakage Lab: why my 2024 stock "predictor" looked perfect, and what an honest forecast shows.
+"""FinFlexx: why my 2024 stock "predictor" looked perfect, and what an honest forecast shows.
 
 Run locally:  streamlit run streamlit_app.py
 """
@@ -19,7 +19,7 @@ from leakagelab.data import END, START, TICKERS, DataUnavailable, load_prices  #
 from leakagelab.evaluate import summarise  # noqa: E402
 from leakagelab.leaky import price_level_naive, run_leaky  # noqa: E402
 
-st.set_page_config(page_title="Leakage Lab", page_icon="📉", layout="centered")
+st.set_page_config(page_title="FinFlexx", page_icon="📉", layout="centered")
 
 INK = "#1c1c1c"
 ACCENT = "#24513a"
@@ -40,7 +40,7 @@ def results_for(ticker: str):
     return leak, naive_r2, naive_pct, table
 
 
-st.title("Leakage Lab")
+st.title("FinFlexx: why 99.9% was wrong")
 st.markdown(
     "In 2024 I built a stock price predictor whose errors looked tiny. Re-running its exact setup "
     "today gives an almost perfect **R² of 0.9999**, yet it was not predicting anything. "

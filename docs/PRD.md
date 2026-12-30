@@ -41,7 +41,7 @@ such a number trust it, and nothing on the page tells them not to.
 | Home, Explore, News | Charts and headlines from TradingView |
 | Predict | Forecast, range, how often the range held, direction score, last 60 forecasts against what happened |
 | Watchlist | Saved in this browser only |
-| Leakage Lab | The 2024 mistake, the fair test and the maths |
+| The 2024 mistake | The 2024 mistake, the fair test and the maths |
 
 ## How we know it works
 
