@@ -111,6 +111,26 @@ flowchart LR
   and everything after it, and checks that the inputs to that prediction do not
   change. It passes for this pipeline and fails for the 2024 setup.
 
+## Words used here
+
+| Word | What it means |
+| --- | --- |
+| Leakage | When a model is given information it could not have had at the time, so its score looks better than it is |
+| Return | How much a price changed from one day to the next. The log return is a close version that is easier to add up |
+| RMSE | The usual size of the mistakes. Large mistakes count more |
+| MAE | The average size of the mistakes |
+| R² | How well the guesses follow the real values. 1 is perfect, and 0 is no better than the average |
+| "No change" | The simplest forecast: tomorrow is the same as today. A useful model has to beat it |
+| Ridge regression | A straight-line model that is kept from trusting any one input too much |
+| Gradient boosting | A model made of many small decision trees, each fixing the mistakes of the ones before |
+| Walk-forward test | Train on the past, test on the next days, then move ahead and repeat |
+| Diebold-Mariano test | A check of whether one forecast is really better than another, or just lucky |
+| p-value | How easily luck alone could give a result like this. Under 0.05 is the usual line |
+| Volatility | How much a price jumps around |
+| Momentum | How far a price has moved lately |
+| OHLC | The open, high, low and close price of a day |
+| Ticker | The short name of a stock, such as AAPL for Apple |
+
 ## Run it locally
 
 Python 3.11 or newer.
