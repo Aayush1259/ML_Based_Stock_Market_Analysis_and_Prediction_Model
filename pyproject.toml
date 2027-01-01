@@ -8,15 +8,15 @@ license = "MIT"
 authors = [{ name = "Aayush Modi" }]
 dependencies = [
   "numpy>=2.0",
-  "pandas>=2.2",
-  "plotly>=5.20",
+  "pandas>=3.1.2",
+  "plotly>=7.3.0",
   "scikit-learn>=1.5",
-  "streamlit>=1.40",
-  "yfinance>=0.2.50",
+  "streamlit>=1.69.0",
+  "yfinance>=1.9.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=8", "ruff>=0.17.8"]
 
 [build-system]
 requires = ["setuptools>=77"]  # needed for the SPDX "license" string
